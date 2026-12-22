@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.sumoward.classic-games",
+  "name": "Classic Games",
+  "version": "0.1.0",
+  "author": "Brian Ward",
+  "license": "MIT",
+  "description": "Hangman, ASCII roguelike, Away Team MUD, Solitaire and Minesweeper launcher for Omarchy.",
+  "kinds": ["bar-widget"],
+  "entryPoints": {"barWidget": "BarWidget.qml"},
+  "barWidget": {"displayName": "Classic Games", "description": "Launch classic terminal games.", "category": "Games", "aliases": ["games","hangman","roguelike","mud","solitaire","minesweeper"], "allowMultiple": false, "defaultSection": "center"}
+}

@@ -1,0 +1,15 @@
+[build-system]
+requires=["setuptools>=68"]
+build-backend="setuptools.build_meta"
+[project]
+name="omarchy-classic-games"
+version="0.1.0"
+description="Classic games suite launcher for Omarchy: Hangman, ASCII roguelike, Away Team MUD, Solitaire and Minesweeper wrappers."
+readme="README.md"
+requires-python=">=3.10"
+license={text="MIT"}
+authors=[{name="Brian Ward"}]
+[project.scripts]
+omarchy-classic-games="omarchy_classic_games.launcher:main"
+[tool.setuptools.packages.find]
+where=["src"]
