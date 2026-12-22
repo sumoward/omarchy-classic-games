@@ -74,3 +74,11 @@ PYTHONPATH=src python3 -m omarchy_classic_games.launcher --selftest
 ## Licence
 
 MIT. See [LICENSE](LICENSE).
+
+
+## Install and remove
+
+```sh
+omarchy plugin add https://github.com/sumoward/omarchy-classic-games.git --enable
+omarchy plugin remove io.github.sumoward.classic-games
+```
