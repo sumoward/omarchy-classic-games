@@ -3,8 +3,8 @@ requires=["setuptools>=68"]
 build-backend="setuptools.build_meta"
 [project]
 name="omarchy-classic-games"
-version="0.1.0"
-description="Classic games suite launcher for Omarchy: Hangman, ASCII roguelike, Away Team MUD, Solitaire and Minesweeper wrappers."
+version="0.2.0"
+description="Classic terminal games suite for Omarchy: built-in Solitaire, Minesweeper, Snake, Falling Blocks, and 2048 plus Hangman, ASCII Roguelike, and Away Team MUD."
 readme="README.md"
 requires-python=">=3.10"
 license={text="MIT"}
