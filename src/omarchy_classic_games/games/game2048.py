@@ -51,7 +51,7 @@ class Game2048:
         self.grid: list[list[int]] = [[0] * size for _ in range(size)]
         self.score = 0
         self.won = False
-        self._undo_stack: list[tuple[list[list[int]], int]] = []
+        self._undo_stack: list[tuple[list[list[int]], int, bool, tuple]] = []
         self._spawn()
         self._spawn()
 
@@ -100,7 +100,7 @@ class Game2048:
 
         if self.grid == before:
             return False
-        self._undo_stack.append((before, self.score))
+        self._undo_stack.append((before, self.score, self.won, self.rng.getstate()))
         if len(self._undo_stack) > 30:
             self._undo_stack.pop(0)
         self.score += gained
@@ -112,7 +112,8 @@ class Game2048:
     def undo(self) -> bool:
         if not self._undo_stack:
             return False
-        self.grid, self.score = self._undo_stack.pop()
+        self.grid, self.score, self.won, rng_state = self._undo_stack.pop()
+        self.rng.setstate(rng_state)
         return True
 
     def can_move(self) -> bool:

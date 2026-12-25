@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import json
 import os
+import stat
 import sys
+import tempfile
+from contextlib import suppress
 from pathlib import Path
 
 
@@ -35,15 +38,23 @@ def load_scores(path: Path | None = None) -> dict[str, int]:
     try:
         data = json.loads(target.read_text(encoding="utf-8"))
         if isinstance(data, dict):
-            return {str(k): int(v) for k, v in data.items()}
-    except (OSError, ValueError, TypeError):
+            return {key: value for key, value in data.items() if type(value) is int}
+    except (OSError, ValueError):
         pass
     return {}
 
 
 def record_best(game_key: str, value: int, lower_is_better: bool = False, path: Path | None = None) -> int:
     """Update and persist the best score (or fastest time) for *game_key*."""
-    scores = load_scores(path)
+    target = path or default_scores_path()
+    try:
+        if target.is_symlink():
+            target = target.resolve()
+            if target.is_symlink():
+                return int(value)
+    except (OSError, RuntimeError):
+        return int(value)
+    scores = load_scores(target)
     prev = scores.get(game_key)
     improved = (
         prev is None
@@ -51,11 +62,26 @@ def record_best(game_key: str, value: int, lower_is_better: bool = False, path: 
     )
     if improved:
         scores[game_key] = int(value)
-        target = path or default_scores_path()
+        temp_path = None
         try:
             target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(json.dumps(scores, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+            try:
+                mode = stat.S_IMODE(target.stat().st_mode)
+            except FileNotFoundError:
+                mode = None
+            with tempfile.NamedTemporaryFile(mode="w", dir=target.parent, encoding="utf-8", delete=False) as stream:
+                temp_path = Path(stream.name)
+                json.dump(scores, stream, indent=2, sort_keys=True)
+                stream.write("\n")
+            if mode is not None:
+                os.chmod(temp_path, mode)
+            os.replace(temp_path, target)
+            temp_path = None
         except OSError:
             pass
+        finally:
+            if temp_path is not None:
+                with suppress(OSError):
+                    temp_path.unlink()
         return int(value)
     return int(prev)

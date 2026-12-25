@@ -50,10 +50,10 @@ INSTALL: dict[str, str] = {
     "away-team-mud": "https://github.com/sumoward/omarchy-away-team-mud",
 }
 
-_SIBLING_SPECS: dict[str, tuple[str, list[str], str | None]] = {
-    "omarchy-hangman": ("omarchy-hangman", [sys.executable, "-m", "omarchy_hangman"], None),
-    "omarchy-rogue": ("omarchy-ascii-roguelike", [sys.executable, "omarchy_rogue.py"], None),
-    "away-team-mud": ("omarchy-away-team-mud", [sys.executable, "-m", "away_team_mud"], "src"),
+_SIBLING_SPECS: dict[str, tuple[str, list[str], str, str]] = {
+    "omarchy-hangman": ("omarchy-hangman", ["-m", "omarchy_hangman"], ".", "omarchy_hangman/__main__.py"),
+    "omarchy-rogue": ("omarchy-ascii-roguelike", ["omarchy_rogue.py"], ".", "omarchy_rogue.py"),
+    "away-team-mud": ("omarchy-away-team-mud", ["-m", "away_team_mud"], "src", "away_team_mud/__main__.py"),
 }
 
 _PLUGIN_IDS: dict[str, str] = {
@@ -72,7 +72,7 @@ def find(cmd: str) -> str | None:
         return found
 
     local_bin = pathlib.Path.home() / ".local" / "bin" / cmd
-    if local_bin.is_file():
+    if local_bin.is_file() and os.access(local_bin, os.X_OK):
         return str(local_bin)
 
     # Check installed Omarchy plugin launcher script directly (no filesystem crawl).
@@ -81,16 +81,16 @@ def find(cmd: str) -> str | None:
         plugin_script = (
             pathlib.Path.home() / ".config" / "omarchy" / "plugins" / plugin_id / "scripts" / "launch.sh"
         )
-        if plugin_script.is_file():
+        if plugin_script.is_file() and os.access(plugin_script, os.X_OK):
             return str(plugin_script)
 
     # Check immediate sibling repo checkout alongside omarchy-classic-games.
     spec = _SIBLING_SPECS.get(cmd)
     if spec:
-        repo_name, _argv, _sub = spec
+        repo_name, _args, source_dir, entry_point = spec
         repo_root = pathlib.Path(__file__).resolve().parents[2]
         sibling = repo_root.parent / repo_name
-        if sibling.is_dir():
+        if (sibling / source_dir / entry_point).is_file():
             return f"sibling:{sibling}"
 
     return None
@@ -105,16 +105,20 @@ def status() -> list[tuple[str, str, str, str | None]]:
     return rows
 
 
-def _launch_sibling(cmd: str, sibling_dir: pathlib.Path) -> int:
-    _repo_name, argv, sub_pythonpath = _SIBLING_SPECS[cmd]
+def _run_process(argv: list[str], *, name: str, **kwargs) -> int:
+    try:
+        return subprocess.call(argv, **kwargs)
+    except OSError as exc:
+        print(f"Could not launch {name}: {exc}", file=sys.stderr)
+        return 1
+
+
+def _launch_sibling(cmd: str, sibling_dir: pathlib.Path, name: str) -> int:
+    _repo_name, args, source_dir, _entry_point = _SIBLING_SPECS[cmd]
     env = os.environ.copy()
-    if sub_pythonpath:
-        extra = str(sibling_dir / sub_pythonpath)
-        env["PYTHONPATH"] = extra + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
-    else:
-        extra = str(sibling_dir)
-        env["PYTHONPATH"] = extra + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
-    return subprocess.call(argv, cwd=str(sibling_dir), env=env)
+    extra = str(sibling_dir / source_dir)
+    env["PYTHONPATH"] = extra + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
+    return _run_process([sys.executable, *args], name=name, cwd=str(sibling_dir), env=env)
 
 
 def launch(key: str, gui: bool = False, no_colour: bool = False) -> int:
@@ -133,7 +137,7 @@ def launch(key: str, gui: bool = False, no_colour: bool = False) -> int:
             print(f"Tip: run 'omarchy-classic-games {gkey}' without --gui to play the built-in terminal version!")
             return 1
         print(f"Launching {cmd}...")
-        return subprocess.call([gui_path])
+        return _run_process([gui_path], name=name)
 
     # Built-in terminal classics — always ready!
     if kind == "builtin":
@@ -157,8 +161,8 @@ def launch(key: str, gui: bool = False, no_colour: bool = False) -> int:
         return 1
     print(f"Launching {name}...")
     if target.startswith("sibling:"):
-        return _launch_sibling(cmd, pathlib.Path(target.removeprefix("sibling:")))
-    return subprocess.call([target])
+        return _launch_sibling(cmd, pathlib.Path(target.removeprefix("sibling:")), name)
+    return _run_process([target], name=name)
 
 
 def _format_scores() -> str:
@@ -244,7 +248,7 @@ def menu(no_colour: bool = False) -> int:
         if choice in ("s", "scores"):
             print("\n" + _format_scores())
             continue
-        if choice.isdigit() and 1 <= int(choice) <= len(GAMES):
+        if choice.isascii() and choice.isdigit() and 1 <= int(choice) <= len(GAMES):
             launch(GAMES[int(choice) - 1][0], no_colour=no_colour)
         else:
             launch(choice, no_colour=no_colour)

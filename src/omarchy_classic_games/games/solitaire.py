@@ -277,7 +277,8 @@ class KlondikeGame:
             for col in range(7):
                 pile = self.tableau[col]
                 if row < len(pile):
-                    cells.append(f"{pile[row].label(colour):<6}")
+                    card = pile[row]
+                    cells.append(card.label(colour) + " " * (6 - len(card.label())))
                 else:
                     cells.append("      ")
             lines.append("  " + "  ".join(cells).rstrip())
@@ -346,18 +347,21 @@ def play_solitaire(seed: int | None = None, draw_count: int = 1, no_colour: bool
         elif cmd == "w" and len(parts) == 2:
             if parts[1] in ("f", "found", "foundation"):
                 _, msg = game.move_waste_to_foundation()
-            elif parts[1].isdigit():
+            elif parts[1].isascii() and parts[1].isdigit():
                 _, msg = game.move_waste_to_tableau(int(parts[1]) - 1)
             else:
                 msg = "Use 'w <1-7>' or 'w f'."
-        elif cmd.isdigit() and len(parts) in (2, 3):
+        elif cmd.isascii() and cmd.isdigit() and len(parts) in (2, 3):
             src = int(cmd) - 1
             if parts[1] in ("f", "found", "foundation"):
                 _, msg = game.move_tableau_to_foundation(src)
-            elif parts[1].isdigit():
+            elif parts[1].isascii() and parts[1].isdigit():
                 dest = int(parts[1]) - 1
-                cnt = int(parts[2]) if len(parts) == 3 and parts[2].isdigit() else None
-                _, msg = game.move_tableau_to_tableau(src, dest, cnt)
+                if len(parts) == 3 and not (parts[2].isascii() and parts[2].isdigit()):
+                    msg = "Count must be a number."
+                else:
+                    cnt = int(parts[2]) if len(parts) == 3 else None
+                    _, msg = game.move_tableau_to_tableau(src, dest, cnt)
             else:
                 msg = "Use '<src> <dest>' or '<src> f'."
         else:

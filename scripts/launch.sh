@@ -26,18 +26,24 @@ for arg in "$@"; do
     esac
 done
 
-quoted_args=""
-if [ $# -gt 0 ]; then
-    printf -v quoted_args '%q ' "$@"
-fi
-cmd="PYTHONPATH='${REPO_ROOT}/src' '${PYTHON_BIN}' -m omarchy_classic_games.launcher ${quoted_args}; echo; read -r -p 'Press Enter to close…' _"
+terminal_command=(bash -c '
+    repo_root=$1
+    python_bin=$2
+    shift 2
+    PYTHONPATH="$repo_root/src" "$python_bin" -m omarchy_classic_games.launcher "$@"
+    status=$?
+    echo
+    read -r -p "Press Enter to close… " _ || true
+    exit "$status"
+' -- "$REPO_ROOT" "$PYTHON_BIN" "$@")
 
 for term in "${TERMINAL:-}" alacritty ghostty kitty foot wezterm konsole gnome-terminal xterm; do
     [ -n "$term" ] || continue
     if command -v "$term" >/dev/null 2>&1; then
-        case "$term" in
-            gnome-terminal) exec "$term" -- bash -c "$cmd" ;;
-            *) exec "$term" -e bash -c "$cmd" ;;
+        case "${term##*/}" in
+            wezterm) exec "$term" start -- "${terminal_command[@]}" ;;
+            gnome-terminal) exec "$term" -- "${terminal_command[@]}" ;;
+            *) exec "$term" -e "${terminal_command[@]}" ;;
         esac
     fi
 done
