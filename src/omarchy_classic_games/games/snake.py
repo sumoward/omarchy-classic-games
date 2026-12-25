@@ -6,6 +6,7 @@ import random
 import time
 
 from ..scores import record_best, should_colour
+from ._terminal import run_arcade
 
 DIRS = {
     "up": (0, -1),
@@ -27,6 +28,7 @@ class SnakeEngine:
         mid_x, mid_y = width // 2, height // 2
         self.body: list[tuple[int, int]] = [(mid_x, mid_y), (mid_x - 1, mid_y), (mid_x - 2, mid_y)]
         self.direction = "right"
+        self._last_direction = self.direction
         self.score = 0
         self.dead = False
         self.food = self._spawn_food()
@@ -42,7 +44,7 @@ class SnakeEngine:
         return self.rng.choice(free) if free else None
 
     def set_direction(self, next_dir: str) -> None:
-        if next_dir in DIRS and next_dir != OPPOSITE[self.direction]:
+        if next_dir in DIRS and next_dir != OPPOSITE[self._last_direction]:
             self.direction = next_dir
 
     def step(self) -> bool:
@@ -64,6 +66,7 @@ class SnakeEngine:
             self.dead = True
             return False
         self.body.insert(0, (nx, ny))
+        self._last_direction = self.direction
         if ate:
             self.score += 10
             self.food = self._spawn_food()
@@ -78,16 +81,9 @@ class SnakeEngine:
 
 
 def play_snake(wrap: bool = False, no_colour: bool = False) -> int:
-    try:
-        import curses
-    except ImportError:
-        print("Snake requires a curses-capable terminal (Linux/Omarchy or windows-curses).")
-        return 1
-
     colour = should_colour(no_colour=no_colour)
 
-    def loop(std):
-        curses.curs_set(0)
+    def loop(std, curses):
         std.keypad(True)
         std.nodelay(True)
         if colour and curses.has_colors():
@@ -162,5 +158,4 @@ def play_snake(wrap: bool = False, no_colour: bool = False) -> int:
             std.refresh()
             time.sleep(0.015)
 
-    curses.wrapper(loop)
-    return 0
+    return run_arcade("Snake", loop)

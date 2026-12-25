@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import random
+import sys
 import time
 
 from ..scores import record_best, should_colour
@@ -290,7 +291,7 @@ def play_minesweeper(difficulty: str = "beginner", no_colour: bool = False) -> i
         if raw in ("q", "quit", "exit"):
             return 0
         parts = raw.split()
-        if len(parts) == 3 and parts[1].isdigit() and parts[2].isdigit():
+        if len(parts) == 3 and all(part.isascii() and part.isdigit() for part in parts[1:]):
             x, y = int(parts[1]) - 1, int(parts[2]) - 1
             if parts[0] in ("r", "reveal"):
                 msg = game.reveal(x, y)
@@ -302,6 +303,3 @@ def play_minesweeper(difficulty: str = "beginner", no_colour: bool = False) -> i
                 msg = "Use r/f/c <col> <row>."
         else:
             msg = "Use: r <col> <row>, f <col> <row>, c <col> <row>, or q."
-
-
-import sys  # noqa: E402

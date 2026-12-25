@@ -18,6 +18,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
+      - name: Shell syntax and plugin manifest
+        run: |
+          bash -n scripts/launch.sh
+          python -m json.tool manifest.json
       - name: Syntax check
         run: python -m py_compile src/omarchy_classic_games/*.py src/omarchy_classic_games/games/*.py tests/*.py
       - name: Unit tests

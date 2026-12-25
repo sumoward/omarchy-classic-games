@@ -6,6 +6,7 @@ import random
 import time
 
 from ..scores import record_best, should_colour
+from ._terminal import run_arcade
 
 SHAPES: dict[str, list[tuple[int, int]]] = {
     "I": [(0, 1), (1, 1), (2, 1), (3, 1)],
@@ -149,16 +150,9 @@ class BlocksEngine:
 
 
 def play_blocks(no_colour: bool = False) -> int:
-    try:
-        import curses
-    except ImportError:
-        print("Falling Blocks requires a curses-capable terminal (Linux/Omarchy or windows-curses).")
-        return 1
-
     colour = should_colour(no_colour=no_colour)
 
-    def loop(std):
-        curses.curs_set(0)
+    def loop(std, curses):
         std.keypad(True)
         std.nodelay(True)
         piece_colors = {}
@@ -254,5 +248,4 @@ def play_blocks(no_colour: bool = False) -> int:
             std.refresh()
             time.sleep(0.015)
 
-    curses.wrapper(loop)
-    return 0
+    return run_arcade("Falling Blocks", loop)

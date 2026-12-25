@@ -44,8 +44,10 @@ Omarchy Classic Games v0.2.0
 # Run directly from source
 PYTHONPATH=src python3 -m omarchy_classic_games.launcher
 
-# Or install the command
-pip install .
+# Or install the command in an isolated virtual environment (no sudo)
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install .
 omarchy-classic-games                 # interactive menu
 omarchy-classic-games solitaire       # jump straight into Klondike
 omarchy-classic-games minesweeper     # jump straight into Minesweeper
@@ -61,14 +63,29 @@ omarchy-classic-games solitaire --gui
 
 ## Accessibility
 
-Keyboard-first, plain text supported everywhere, no colour-only meaning, and
-`NO_COLOR` / `TERM=dumb` / `--no-colour` respected. See [ACCESSIBILITY.md](ACCESSIBILITY.md).
+The terminal games are keyboard-first and do not use colour as the only cue.
+Use `NO_COLOR` or `--no-colour` to disable colour; `TERM=dumb` also disables it.
+Solitaire uses line input, and Minesweeper and 2048 have line-mode fallbacks.
+Snake and Falling Blocks require an interactive terminal with curses support
+and do not run with redirected input or `TERM=dumb`.
+See [ACCESSIBILITY.md](ACCESSIBILITY.md).
+
+## Local scores
+
+View best scores with `omarchy-classic-games --scores` or select **High Scores**
+in the menu. Scores are stored offline in
+`${XDG_DATA_HOME}/omarchy-classic-games/scores.json` if `XDG_DATA_HOME` is set,
+or `~/.local/share/omarchy-classic-games/scores.json` otherwise.
 
 ## Development
 
 ```bash
-PYTHONPATH=src python3 -m unittest discover -s tests -v
-PYTHONPATH=src python3 -m omarchy_classic_games.launcher --selftest
+bash -n scripts/launch.sh
+python -m json.tool manifest.json
+python -m py_compile src/omarchy_classic_games/*.py src/omarchy_classic_games/games/*.py tests/*.py
+PYTHONPATH=src python -m unittest discover -s tests -v
+PYTHONPATH=src python -m omarchy_classic_games.launcher --demo
+PYTHONPATH=src python -m omarchy_classic_games.launcher --selftest
 ```
 
 ## Licence
