@@ -1,5 +1,31 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Pass paths and arguments directly to the terminal launcher and use
+  `wezterm start --` for WezTerm. Non-interactive flags still run without
+  opening a terminal.
+- Verify sibling game launchers are executable and source checkouts have
+  their expected entry points. Report external launch failures without
+  crashing the menu.
+- Snake and Falling Blocks report when a curses terminal is unavailable and
+  can run when the terminal does not support hiding the cursor. On native
+  Windows, `TERM` does not need to be set.
+- Keep valid scores when other entries are invalid. Write score updates
+  atomically while preserving score-file symlinks and existing file modes.
+- Restore the win state and tile randomness when undoing a move in 2048.
+- Prevent rapid turns from reversing Snake into its own body.
+- Keep Solitaire tableau columns aligned with ANSI colour enabled.
+- Reject non-ASCII digits in menu selections, Solitaire moves, and
+  Minesweeper line-mode coordinates. Reject invalid Solitaire move counts.
+
+### Tests
+
+- Check shell syntax and the plugin manifest in CI, and cover terminal
+  dispatch, score storage, launch errors, and gameplay regressions in tests.
+
 ## 0.2.0 - 2026-12-22
 
 ### Fixed
