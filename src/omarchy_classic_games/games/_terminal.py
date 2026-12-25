@@ -6,7 +6,8 @@ import sys
 
 def run_arcade(name: str, loop) -> int:
     message = f"{name} requires an interactive terminal with curses support."
-    if not sys.stdin.isatty() or not sys.stdout.isatty() or os.environ.get("TERM") in (None, "", "dumb"):
+    term = os.environ.get("TERM")
+    if not sys.stdin.isatty() or not sys.stdout.isatty() or term == "dumb" or (not term and os.name != "nt"):
         print(message, file=sys.stderr)
         return 1
 

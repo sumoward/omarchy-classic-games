@@ -6,6 +6,7 @@ import sys
 import unittest
 from contextlib import redirect_stderr
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 sys.path.insert(0, "src")
@@ -57,6 +58,19 @@ class TestArcadeTerminal(unittest.TestCase):
             with self.subTest(game=game):
                 result = self._run_pty(game, "xterm")
                 self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_native_windows_console_can_run_without_term(self):
+        import curses
+
+        for platform, environ, result in (("nt", {}, 0), ("posix", {}, 1), ("nt", {"TERM": "dumb"}, 1)):
+            with self.subTest(platform=platform, environ=environ):
+                with mock.patch(
+                    "omarchy_classic_games.games._terminal.os", SimpleNamespace(name=platform, environ=environ)
+                ), mock.patch("sys.stdin.isatty", return_value=True), mock.patch(
+                    "sys.stdout.isatty", return_value=True
+                ), mock.patch.object(curses, "wrapper") as wrapper, redirect_stderr(io.StringIO()):
+                    self.assertEqual(run_arcade("Arcade", mock.Mock()), result)
+                self.assertEqual(wrapper.call_count, 1 if result == 0 else 0)
 
     def test_only_cursor_visibility_is_optional(self):
         import curses
