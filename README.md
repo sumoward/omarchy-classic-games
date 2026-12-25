@@ -14,9 +14,9 @@ repos (and optional `--gui` wrappers for Aisleriot and GNOME Mines).
 ```text
 Omarchy Classic Games v0.2.0
 ================================================================
-  1. Hangman                [ready]     ASCII gallows, 9 categories, hints & 2P mode
-  2. ASCII Roguelike        [ready]     Line-of-sight dungeon hack, permadeath & MUD mode
-  3. Away Team MUD          [ready]     14-room sci-fi starship & planet text adventure
+  1. Hangman                [install]   ASCII gallows, 9 categories, hints & 2P mode
+  2. ASCII Roguelike        [install]   Line-of-sight dungeon hack, permadeath & MUD mode
+  3. Away Team MUD          [install]   14-room sci-fi starship & planet text adventure
   4. Solitaire (Klondike)   [built-in]  Built-in terminal Klondike (or --gui Aisleriot)
   5. Minesweeper            [built-in]  Built-in terminal minefield (or --gui GNOME Mines)
   6. Snake                  [built-in]  Classic arcade terminal Snake with speed scaling
@@ -24,6 +24,13 @@ Omarchy Classic Games v0.2.0
   8. 2048                   [built-in]  Sliding-tile puzzle with undo & best score
   s. High Scores   q. Quit
 ```
+
+The three sibling games are installed separately. The launcher checks
+`PATH`, executable launchers in `~/.local/bin` and the Omarchy plugin
+directory (`~/.config/omarchy/plugins`), then adjacent source checkouts with
+the expected entry point. The menu shows `[ready]` when it finds a game and
+`[install]` otherwise. Use `omarchy-classic-games --list` for the same
+status without opening the menu (`missing` instead of `[install]`).
 
 ## Games Included
 
@@ -63,18 +70,19 @@ omarchy-classic-games solitaire --gui
 
 ## Accessibility
 
-The terminal games are keyboard-first and do not use colour as the only cue.
-Use `NO_COLOR` or `--no-colour` to disable colour; `TERM=dumb` also disables it.
+The built-in games are keyboard-first and do not rely on colour to play.
+Set `NO_COLOR` or pass `--no-colour` (`--no-color`) to disable ANSI colour
+in the launcher and built-in games; `TERM=dumb` also disables it.
 Solitaire uses line input, and Minesweeper and 2048 have line-mode fallbacks.
-Snake and Falling Blocks require an interactive terminal with curses support
-and do not run with redirected input or `TERM=dumb`.
+Snake and Falling Blocks require curses and interactive input and output.
+They reject `TERM=dumb` and, on non-Windows systems, an unset or empty `TERM`.
 See [ACCESSIBILITY.md](ACCESSIBILITY.md).
 
 ## Local scores
 
 View best scores with `omarchy-classic-games --scores` or select **High Scores**
 in the menu. Scores are stored offline in
-`${XDG_DATA_HOME}/omarchy-classic-games/scores.json` if `XDG_DATA_HOME` is set,
+`${XDG_DATA_HOME}/omarchy-classic-games/scores.json` if `XDG_DATA_HOME` is non-empty,
 or `~/.local/share/omarchy-classic-games/scores.json` otherwise.
 
 ## Development
