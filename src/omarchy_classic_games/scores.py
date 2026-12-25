@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import stat
 import sys
 import tempfile
 from contextlib import suppress
@@ -64,10 +65,16 @@ def record_best(game_key: str, value: int, lower_is_better: bool = False, path: 
         temp_path = None
         try:
             target.parent.mkdir(parents=True, exist_ok=True)
+            try:
+                mode = stat.S_IMODE(target.stat().st_mode)
+            except FileNotFoundError:
+                mode = None
             with tempfile.NamedTemporaryFile(mode="w", dir=target.parent, encoding="utf-8", delete=False) as stream:
                 temp_path = Path(stream.name)
                 json.dump(scores, stream, indent=2, sort_keys=True)
                 stream.write("\n")
+            if mode is not None:
+                os.chmod(temp_path, mode)
             os.replace(temp_path, target)
             temp_path = None
         except OSError:

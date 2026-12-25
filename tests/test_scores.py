@@ -1,5 +1,6 @@
 import json
 import os
+import stat
 import sys
 import tempfile
 import unittest
@@ -56,6 +57,13 @@ class TestScores(unittest.TestCase):
             self.assertEqual(record_best("snake", 90, path=self.path), 90)
         self.assertEqual(load_scores(self.path), {"snake": 40})
         self.assertEqual(list(self.path.parent.iterdir()), [self.path])
+
+    def test_record_best_preserves_existing_file_permissions(self):
+        record_best("snake", 40, path=self.path)
+        self.path.chmod(0o664)
+        self.assertEqual(record_best("snake", 90, path=self.path), 90)
+        self.assertEqual(stat.S_IMODE(self.path.stat().st_mode), 0o664)
+        self.assertEqual(load_scores(self.path), {"snake": 90})
 
     def test_record_best_replaces_symlink_target_not_link(self):
         relative_target = Path("shared/saved.json")
