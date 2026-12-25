@@ -46,6 +46,13 @@ def load_scores(path: Path | None = None) -> dict[str, int]:
 def record_best(game_key: str, value: int, lower_is_better: bool = False, path: Path | None = None) -> int:
     """Update and persist the best score (or fastest time) for *game_key*."""
     target = path or default_scores_path()
+    try:
+        if target.is_symlink():
+            target = target.resolve()
+            if target.is_symlink():
+                return int(value)
+    except (OSError, RuntimeError):
+        return int(value)
     scores = load_scores(target)
     prev = scores.get(game_key)
     improved = (

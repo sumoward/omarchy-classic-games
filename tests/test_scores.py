@@ -57,6 +57,21 @@ class TestScores(unittest.TestCase):
         self.assertEqual(load_scores(self.path), {"snake": 40})
         self.assertEqual(list(self.path.parent.iterdir()), [self.path])
 
+    def test_record_best_replaces_symlink_target_not_link(self):
+        relative_target = Path("shared/saved.json")
+        target = self.path.parent / relative_target
+        self.path.symlink_to(relative_target)
+        self.assertEqual(record_best("snake", 40, path=self.path), 40)
+        self.assertEqual(record_best("snake", 90, path=self.path), 90)
+        self.assertEqual(self.path.readlink(), relative_target)
+        self.assertEqual(load_scores(target), {"snake": 90})
+        self.assertEqual(list(target.parent.iterdir()), [target])
+
+    def test_unresolvable_symlink_is_not_replaced(self):
+        self.path.symlink_to(self.path.name)
+        self.assertEqual(record_best("snake", 90, path=self.path), 90)
+        self.assertEqual(self.path.readlink(), Path(self.path.name))
+
     def test_default_scores_respects_xdg_data_home(self):
         with mock.patch.dict(os.environ, {"XDG_DATA_HOME": str(self.path.parent)}):
             self.assertEqual(default_scores_path(), self.path.parent / "omarchy-classic-games/scores.json")
