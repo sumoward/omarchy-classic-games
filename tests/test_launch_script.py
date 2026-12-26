@@ -114,10 +114,12 @@ os.execvp(command[0], command)
         with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as display:
             display.bind(str(runtime_dir / "wayland-0"))
             display.listen()
-            result = subprocess.run(
-                [self.script], input="", capture_output=True, text=True, env=env, timeout=5
-            )
-        self.assertEqual(result.returncode, 42, result.stderr)
+            for settings, expected in (({}, 42), ({"WAYLAND_DISPLAY": ""}, 0)):
+                with self.subTest(default_socket=True, settings=settings):
+                    result = subprocess.run(
+                        [self.script], input="", capture_output=True, text=True, env={**env, **settings}, timeout=5
+                    )
+                    self.assertEqual(result.returncode, expected, result.stderr)
 
     def test_headless_option_does_not_require_a_terminal(self):
         result = subprocess.run(
