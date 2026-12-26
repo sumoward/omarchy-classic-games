@@ -179,6 +179,8 @@ def play_blocks(no_colour: bool = False) -> int:
         while True:
             key = std.getch()
             if key in (ord("q"), 27):
+                if eng.score > 0 and not eng.game_over:
+                    record_best("blocks", eng.score)
                 break
             if key == ord("p") and not eng.game_over:
                 paused = not paused

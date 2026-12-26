@@ -68,6 +68,8 @@ sudo pacman -Syu aisleriot gnome-mines
 omarchy-classic-games solitaire --gui
 ```
 
+Aisleriot is installed as the `aisleriot` package and normally launched as `sol`.
+
 ## Accessibility
 
 The built-in games are keyboard-first and do not rely on colour to play.
@@ -81,7 +83,8 @@ See [ACCESSIBILITY.md](ACCESSIBILITY.md).
 ## Local scores
 
 View best scores with `omarchy-classic-games --scores` or select **High Scores**
-in the menu. Scores are stored offline in
+in the menu. Snake and Falling Blocks save positive scores when you quit an
+active game as well as at game over. Scores are stored offline in
 `${XDG_DATA_HOME}/omarchy-classic-games/scores.json` if `XDG_DATA_HOME` is non-empty,
 or `~/.local/share/omarchy-classic-games/scores.json` otherwise.
 

@@ -15,7 +15,6 @@ RANK_LABELS = {1: "A", 11: "J", 12: "Q", 13: "K"}
 
 ANSI_RED = "\033[1;31m"
 ANSI_WHITE = "\033[1;97m"
-ANSI_DIM = "\033[2;90m"
 ANSI_CYAN = "\033[1;36m"
 ANSI_GREEN = "\033[1;32m"
 ANSI_RESET = "\033[0m"
@@ -33,8 +32,7 @@ class Card:
 
     def label(self, colour: bool = False, unicode_suits: bool = True) -> str:
         if not self.face_up:
-            text = "[##]"
-            return f"{ANSI_DIM}{text}{ANSI_RESET}" if colour else text
+            return "[##]"
         r = RANK_LABELS.get(self.rank, str(self.rank))
         s = SUIT_SYMBOLS[self.suit] if unicode_suits else self.suit
         raw = f"{r:>2}{s}"
@@ -295,7 +293,7 @@ SOLITAIRE_HELP = """Commands:
   u             Undo last move
   h             Suggest a move (hint)
   new           Deal a fresh game
-  q             Return to suite menu"""
+  q             Quit"""
 
 
 def play_solitaire(seed: int | None = None, draw_count: int = 1, no_colour: bool = False) -> int:
