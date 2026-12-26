@@ -130,13 +130,16 @@ def launch(key: str, gui: bool = False, no_colour: bool = False) -> int:
 
     # Optional external GUI wrapper for Solitaire (Aisleriot) / Minesweeper (GNOME Mines).
     if gui and cmd in ("aisleriot", "gnome-mines"):
-        gui_path = shutil.which(cmd)
+        if cmd == "aisleriot":
+            gui_path = shutil.which("sol") or shutil.which("/usr/games/sol") or shutil.which(cmd)
+        else:
+            gui_path = shutil.which(cmd)
         if not gui_path:
             print(f"{name} GUI ({cmd}) is not installed yet.")
             print("Install it on Omarchy (capital S in -Syu):\n  " + INSTALL[cmd])
             print(f"Tip: run 'omarchy-classic-games {gkey}' without --gui to play the built-in terminal version!")
             return 1
-        print(f"Launching {cmd}...")
+        print(f"Launching {pathlib.Path(gui_path).name}...")
         return _run_process([gui_path], name=name)
 
     # Built-in terminal classics — always ready!
@@ -221,7 +224,6 @@ def menu(no_colour: bool = False) -> int:
     cyan = "\033[1;36m" if colour else ""
     green = "\033[1;32m" if colour else ""
     yellow = "\033[1;33m" if colour else ""
-    dim = "\033[2;90m" if colour else ""
     reset = "\033[0m" if colour else ""
 
     while True:
@@ -235,7 +237,7 @@ def menu(no_colour: bool = False) -> int:
                 badge = f"{green}[ready]{reset}   "
             else:
                 badge = f"{yellow}[install]{reset} "
-            print(f"  {idx}. {name:<22} {badge}  {dim}{blurb}{reset}")
+            print(f"  {idx}. {name:<22} {badge}  {blurb}")
         print(f"  s. High Scores   q. Quit")
         try:
             choice = input("\nSelect a game (1-8, name, s, q)> ").strip().lower()

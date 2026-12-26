@@ -45,7 +45,7 @@ In curses mode, `Esc` is an alternative to `q` for quitting.
 - `<1-7> f` — move top card of column to foundation
 - `a` — auto-move all ready cards to foundations
 - `u` undo · `h` hint · `new` fresh deal · `?` help · `q` quit
-- Pass `--gui` to launch Arch's `aisleriot` instead (`sudo pacman -Syu aisleriot`).
+- Pass `--gui` to launch Aisleriot (`sol`) instead (`sudo pacman -Syu aisleriot`).
 
 ### Minesweeper (`minesweeper`)
 - **Curses mode:** Arrows / `hjkl` / `wasd` move cursor, `Space` / `Enter` reveal or chord, `f` flag, `n` new game, `q` quit.
@@ -70,3 +70,5 @@ Local best scores (and fastest Minesweeper times) are saved offline to
 `${XDG_DATA_HOME}/omarchy-classic-games/scores.json` if `XDG_DATA_HOME` is
 non-empty, or `~/.local/share/omarchy-classic-games/scores.json` otherwise.
 View them from the menu with `s` or via `omarchy-classic-games --scores`.
+Snake and Falling Blocks save positive scores when you quit an active game
+as well as at game over.

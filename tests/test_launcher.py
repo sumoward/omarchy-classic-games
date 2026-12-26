@@ -1,4 +1,5 @@
 import io
+import re
 import sys
 import tempfile
 import unittest
@@ -85,7 +86,7 @@ class TestLauncher(unittest.TestCase):
 
     def test_launch_passes_arguments_for_gui_and_sibling(self):
         with redirect_stdout(io.StringIO()), mock.patch(
-            "omarchy_classic_games.launcher.shutil.which", return_value="/fake/bin/aisleriot"
+            "omarchy_classic_games.launcher.shutil.which", side_effect={"aisleriot": "/fake/bin/aisleriot"}.get
         ), mock.patch("omarchy_classic_games.launcher.subprocess.call", return_value=7) as run:
             self.assertEqual(launch("solitaire", gui=True), 7)
             run.assert_called_once_with(["/fake/bin/aisleriot"])
@@ -97,6 +98,36 @@ class TestLauncher(unittest.TestCase):
             self.assertEqual(args, ([sys.executable, "-m", "away_team_mud"],))
             self.assertEqual(kwargs["cwd"], "/fake/MUD folder")
             self.assertEqual(Path(kwargs["env"]["PYTHONPATH"].split(":")[0]), Path("/fake/MUD folder/src"))
+
+    def test_aisleriot_prefers_sol_and_checks_usr_games(self):
+        for candidates, expected in (
+            ({"sol": "/fake/bin/sol", "/usr/games/sol": "/usr/games/sol", "aisleriot": "/fake/bin/aisleriot"},
+             "/fake/bin/sol"),
+            ({"/usr/games/sol": "/usr/games/sol", "aisleriot": "/fake/bin/aisleriot"}, "/usr/games/sol"),
+        ):
+            with self.subTest(expected=expected), redirect_stdout(io.StringIO()), mock.patch(
+                "omarchy_classic_games.launcher.shutil.which", side_effect=candidates.get
+            ), mock.patch("omarchy_classic_games.launcher.subprocess.call", return_value=0) as run:
+                self.assertEqual(launch("solitaire", gui=True), 0)
+                run.assert_called_once_with([expected])
+
+    def test_missing_aisleriot_uses_package_install_hint(self):
+        output = io.StringIO()
+        with redirect_stdout(output), mock.patch(
+            "omarchy_classic_games.launcher.shutil.which", return_value=None
+        ), mock.patch("omarchy_classic_games.launcher.subprocess.call") as run:
+            self.assertEqual(launch("solitaire", gui=True), 1)
+        run.assert_not_called()
+        self.assertIn("sudo pacman -Syu aisleriot", output.getvalue())
+
+    def test_menu_descriptions_use_default_foreground(self):
+        output = io.StringIO()
+        with mock.patch("builtins.input", return_value="q"), mock.patch(
+            "omarchy_classic_games.launcher.should_colour", return_value=True
+        ), redirect_stdout(output):
+            self.assertEqual(menu(), 0)
+        for _, _, _, _, blurb in GAMES:
+            self.assertRegex(output.getvalue(), re.escape("]\033[0m") + r" +" + re.escape(blurb) + "\n")
 
     def test_menu_handles_eof_cleanly(self):
         buf = io.StringIO()

@@ -39,6 +39,9 @@ terminal_command=(bash -c '
 
 for term in "${TERMINAL:-}" alacritty ghostty kitty foot wezterm konsole gnome-terminal xterm; do
     [ -n "$term" ] || continue
+    if [ "${term##*/}" = "foot" ] && [ -z "${WAYLAND_DISPLAY:-}" ]; then
+        continue
+    fi
     if command -v "$term" >/dev/null 2>&1; then
         case "${term##*/}" in
             wezterm) exec "$term" start -- "${terminal_command[@]}" ;;

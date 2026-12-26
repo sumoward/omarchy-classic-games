@@ -111,6 +111,8 @@ def play_snake(wrap: bool = False, no_colour: bool = False) -> int:
         while True:
             key = std.getch()
             if key in (ord("q"), 27):
+                if engine.score > 0 and not engine.dead:
+                    record_best("snake", engine.score)
                 break
             if key == ord("p") and not engine.dead:
                 paused = not paused

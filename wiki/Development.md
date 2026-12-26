@@ -32,7 +32,7 @@ The shell launcher runs directly when stdin and stdout are terminals, or
 when passed `--demo`, `--selftest`, `--list`, `--scores`, `--help`, or
 `--version`. Otherwise it tries the executable named by `TERMINAL` first,
 then Alacritty, Ghostty, Kitty, Foot, WezTerm, Konsole, GNOME Terminal, and
-xterm in that order.
+xterm in that order. It skips Foot when `WAYLAND_DISPLAY` is unset or empty.
 
 ## Running checks
 

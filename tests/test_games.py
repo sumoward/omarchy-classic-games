@@ -47,6 +47,16 @@ class TestSolitaire(unittest.TestCase):
         coloured = re.sub(r"\033\[[0-9;]*m", "", g.render(colour=True))
         self.assertEqual(coloured, g.render(colour=False))
 
+    def test_solitaire_card_backs_use_default_foreground(self):
+        card = Card(1, "S", False)
+        self.assertEqual(card.label(colour=True), "[##]")
+
+    def test_solitaire_help_describes_q_as_quit(self):
+        output = io.StringIO()
+        with mock.patch("builtins.input", side_effect=["?", "q"]), redirect_stdout(output):
+            self.assertEqual(play_solitaire(seed=7, no_colour=True), 0)
+        self.assertRegex(output.getvalue(), r"(?m)^  q\s+Quit$")
+
     def test_solitaire_rejects_non_ascii_move_numbers(self):
         output = io.StringIO()
         with mock.patch("builtins.input", side_effect=["w ²", "² f", "1 ²", "1 2 ²", "q"]), redirect_stdout(output):

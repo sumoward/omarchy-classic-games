@@ -92,6 +92,23 @@ os.execvp(command[0], command)
             [f"{self.repo / 'src'}:{self.env['PYTHONPATH']}", ["-m", "omarchy_classic_games.launcher", *self.args]],
         )
 
+    def test_foot_requires_wayland_display(self):
+        foot = self._executable(self.bin / "foot", "raise SystemExit(42)")
+        self._fake_terminal("konsole")
+        env = {**self.env}
+        env.pop("WAYLAND_DISPLAY", None)
+        for settings, expected in (
+            ({}, 0),
+            ({"TERMINAL": str(foot), "WAYLAND_DISPLAY": ""}, 0),
+            ({"WAYLAND_DISPLAY": "wayland-1"}, 42),
+        ):
+            with self.subTest(settings=settings):
+                result = subprocess.run(
+                    [self.script], input="", capture_output=True, text=True, env={**env, **settings}, timeout=5
+                )
+                self.assertEqual(result.returncode, expected, result.stderr)
+        self.assertEqual(self._python_invocation()[1], ["-m", "omarchy_classic_games.launcher"])
+
     def test_headless_option_does_not_require_a_terminal(self):
         result = subprocess.run(
             [self.script, "--list"], input="", capture_output=True, text=True, env=self.env, timeout=5

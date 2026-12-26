@@ -3,6 +3,7 @@ import os
 import pty
 import subprocess
 import sys
+import tempfile
 import unittest
 from contextlib import redirect_stderr
 from pathlib import Path
@@ -12,6 +13,8 @@ from unittest import mock
 sys.path.insert(0, "src")
 
 from omarchy_classic_games.games._terminal import run_arcade
+from omarchy_classic_games.games import blocks, snake
+from omarchy_classic_games.scores import load_scores
 
 
 class TestArcadeTerminal(unittest.TestCase):
@@ -58,6 +61,24 @@ class TestArcadeTerminal(unittest.TestCase):
             with self.subTest(game=game):
                 result = self._run_pty(game, "xterm")
                 self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_live_quit_saves_only_positive_scores(self):
+        for game, module, engine_class in (
+            ("snake", snake, "SnakeEngine"), ("blocks", blocks, "BlocksEngine")
+        ):
+            for score in (0, 25):
+                with self.subTest(game=game, score=score), tempfile.TemporaryDirectory() as data:
+                    engine = getattr(module, engine_class)()
+                    engine.score = score
+                    screen = mock.Mock()
+                    screen.getch.return_value = ord("q")
+                    with mock.patch.dict(os.environ, {"XDG_DATA_HOME": data}), mock.patch.object(
+                        module, engine_class, return_value=engine
+                    ), mock.patch.object(
+                        module, "run_arcade", side_effect=lambda _, loop: loop(screen, mock.Mock()) or 0
+                    ):
+                        self.assertEqual(getattr(module, f"play_{game}")(no_colour=True), 0)
+                        self.assertEqual(load_scores(), {game: score} if score else {})
 
     def test_native_windows_console_can_run_without_term(self):
         import curses
