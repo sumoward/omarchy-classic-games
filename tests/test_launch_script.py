@@ -2,6 +2,7 @@ import json
 import os
 import pty
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
@@ -92,10 +93,11 @@ os.execvp(command[0], command)
             [f"{self.repo / 'src'}:{self.env['PYTHONPATH']}", ["-m", "omarchy_classic_games.launcher", *self.args]],
         )
 
-    def test_foot_requires_wayland_display(self):
+    def test_foot_requires_explicit_or_default_wayland_display(self):
         foot = self._executable(self.bin / "foot", "raise SystemExit(42)")
         self._fake_terminal("konsole")
-        env = {**self.env}
+        runtime_dir = self.bin.parent
+        env = {**self.env, "XDG_RUNTIME_DIR": str(runtime_dir)}
         env.pop("WAYLAND_DISPLAY", None)
         for settings, expected in (
             ({}, 0),
@@ -108,6 +110,14 @@ os.execvp(command[0], command)
                 )
                 self.assertEqual(result.returncode, expected, result.stderr)
         self.assertEqual(self._python_invocation()[1], ["-m", "omarchy_classic_games.launcher"])
+
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as display:
+            display.bind(str(runtime_dir / "wayland-0"))
+            display.listen()
+            result = subprocess.run(
+                [self.script], input="", capture_output=True, text=True, env=env, timeout=5
+            )
+        self.assertEqual(result.returncode, 42, result.stderr)
 
     def test_headless_option_does_not_require_a_terminal(self):
         result = subprocess.run(
