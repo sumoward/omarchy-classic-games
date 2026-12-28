@@ -1,5 +1,5 @@
 [build-system]
-requires=["setuptools>=68"]
+requires=["setuptools>=77"]
 build-backend="setuptools.build_meta"
 [project]
 name="omarchy-classic-games"
@@ -7,7 +7,8 @@ version="0.2.0"
 description="Classic terminal games suite for Omarchy: built-in Solitaire, Minesweeper, Snake, Falling Blocks, and 2048 plus Hangman, ASCII Roguelike, and Away Team MUD."
 readme="README.md"
 requires-python=">=3.10"
-license={text="MIT"}
+license = "MIT"
+license-files = ["LICENSE"]
 authors=[{name="Brian Ward"}]
 [project.scripts]
 omarchy-classic-games="omarchy_classic_games.launcher:main"
